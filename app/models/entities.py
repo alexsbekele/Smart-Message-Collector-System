@@ -38,7 +38,13 @@ class StudentSource(Base):
 
 class Message(Base):
     __tablename__ = "messages"
-    __table_args__ = (UniqueConstraint("source_id", "external_id", name="uq_message_source_external"),)
+    __table_args__ = (
+        UniqueConstraint("source_id", "external_id", name="uq_message_source_external"),
+        CheckConstraint(
+            "urgency IS NULL OR urgency IN ('Urgent', 'Normal')",
+            name="ck_message_urgency",
+        ),
+    )
     message_id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     student_id: Mapped[int] = mapped_column(ForeignKey("students.student_id"), nullable=False, index=True)
     source_id: Mapped[int] = mapped_column(ForeignKey("academic_sources.source_id"), nullable=False, index=True)
@@ -46,6 +52,7 @@ class Message(Base):
     subject: Mapped[str | None] = mapped_column(String(255))
     content: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[str] = mapped_column(String(50), nullable=False)
+    urgency: Mapped[str | None] = mapped_column(String(20))
     summary: Mapped[str | None] = mapped_column(Text)
     detected_language: Mapped[str | None] = mapped_column(String(50))
     received_at: Mapped[DateTime | None] = mapped_column(DateTime(timezone=True))
